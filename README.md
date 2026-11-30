@@ -7,8 +7,6 @@ Adds two things to Windows Explorer:
 
 It's a single self-contained 64-bit DLL. It needs no GPU drivers, .NET, or runtimes. It renders on the CPU, so it also works over Remote Desktop and in VMs.
 
-**Testing status:** the DLL, its rendering, the registry entries it writes, and the install/uninstall scripts have been tested under Wine. Explorer's preview host (`prevhost.exe`) doesn't exist outside real Windows, so that last link is only verified by `diagnose.cmd` on your machine.
-
 ![Preview pane screenshots](screenshots/preview.png)
 
 ---
@@ -20,29 +18,6 @@ It's a single self-contained 64-bit DLL. It needs no GPU drivers, .NET, or runti
 3. Answer **Y** when it asks to restart Explorer.
 
 Then open a folder with models, press **Alt+P** to show the preview pane, and click a model.
-
-Version 1.2 automatically removes any earlier v1.0 or v1.1 install. It also removes a broken 32-bit .NET `FbxPreviewHandler` (`{E70E8B17-…}`) left over from an earlier attempt, after saving `.reg` backups to `C:\Program Files\ModelPreview\backup\`.
-
-Version 1.2 runs in Windows' standard low-integrity preview host (`prevhost.exe`), the same one the built-in text and image previewers use. Earlier versions opted out of it.
-
-## If nothing shows up: run the diagnostic
-
-Drag the FBX that won't preview onto **`diagnose.cmd`**, or run it and pick the file. It saves **`ModelPreview-diagnostics.txt`** to your Desktop and opens it. Here's what it checks:
-
-* Whether the DLL is registered, whether it exists, and whether Windows lets it load. Smart App Control, Defender quarantine and App Control blocks all show up here.
-* Which preview and thumbnail handler **Windows itself resolves** for `.fbx` / `.obj` / `.stl` and for your specific file, plus every registry key involved.
-* Whether the file carries the "downloaded from the internet" mark, which Explorer refuses to preview since the October 2025 update.
-* Thumbnail generation through Explorer's own thumbnail pipeline.
-* Starting the preview handler **in-process**, and then **inside `prevhost.exe`** (the process Explorer runs preview handlers in). A test window shows the result, so you can see with your own eyes whether it renders.
-* Code-integrity, Defender and crash events that mention the DLL or `prevhost.exe`.
-* The DLL's own log, `%LOCALAPPDATA%\ModelPreview\log.txt`. Every process that loads the DLL writes a line, as does every call Explorer makes into it. If you click an FBX in Explorer and no `prevhost.exe` line appears there, Explorer never asked for this handler.
-
-Send that report back and the actual failure point will be in it.
-
-## If Explorer still says "This file can't be previewed": run the trace
-
-Run **`capture-trace.cmd`** and approve the admin prompt. It downloads Microsoft's Process Monitor from `live.sysinternals.com` and records while you click a model. It saves **`ModelPreview-trace.txt`** to your Desktop, filtered down to what Explorer read from the registry and which processes it launched for the preview. That's the ground truth of Explorer's decision.
-
 
 ## Preview pane controls
 
